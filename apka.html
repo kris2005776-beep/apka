@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carent - Interaktywny Prototyp Mobilny</title>
+    <!-- Czcionki Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Ikony FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-blue: #1e88e5;
+            --primary-dark: #1565c0;
+            --accent-green: #4caf50;
+            --bg-light: #f8fafc;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --card-border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #1e3a8a, #0f172a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        /* Emulator urządzenia mobilnego */
+        .phone-frame {
+            width: 390px;
+            height: 844px;
+            background-color: var(--bg-light);
+            border-radius: 48px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 12px solid #1e293b;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Dynamic Island / Notch */
+        .notch {
+            width: 110px;
+            height: 30px;
+            background: #1e293b;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-bottom-left-radius: 18px;
+            border-bottom-right-radius: 18px;
+            z-index: 100;
+        }
+
+        /* Kontener stron (podglądu) */
+        .page-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Pojedyncza strona */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+            padding-bottom: 90px; /* Miejsce na dolny pasek */
+            scrollbar-width: none;
+        }
+
+        .page::-webkit-scrollbar {
+            display: none;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        /* --- WSPÓLNE ELEMENTY NAGŁÓWKÓW --- */
+        .header-blue {
+            background: linear-gradient(135deg, #1e88e5, #0d47a1);
+            padding: 50px 24px 28px 24px;
+            border-bottom-left-radius: 32px;
+            border-bottom-right-radius: 32px;
+            color: white;
+            position: relative;
+            box-shadow: 0 10px 25px -5px rgba(13, 71, 161, 0.3);
+        }
+
+        .header-title-main {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        /* --- 1. ZAKŁADKA: SZUKAJ --- */
+        .carent-logo {
+            font-size: 28px;
+            font-weight: 900;
+            color: #81c784;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .carent-logo .mode-toggle {
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .type-selector {
+            display: flex;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            border-radius: 50px;
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+
+        .type-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.85);
+            padding: 10px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .type-btn.active {
+            background: white;
+            color: #0d47a1;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Pola formularza wyszukiwania */
+        .search-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-input-group {
+            background: white;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .form-input-group:active {
+            transform: scale(0.98);
+        }
+
+        .form-input-group i {
+            margin-right: 12px;
+            color: var(--primary-blue);
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .form-input-group input, .form-input-group select {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 13.5px;
+            color: var(--text-dark);
+            font-weight: 500;
+            background: transparent;
+        }
+
+        /* Sekcja kart z samochodami */
+        .section-body {
+            padding: 24px;
+        }
+
+        .section-headline {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-headline span {
+            font-size: 13px;
+            color: var(--primary-blue);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .car-scroll-wrapper {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding-bottom: 15px;
+            scrollbar-width: none;
+        }
+        .car-scroll-wrapper::-webkit-scrollbar { display: none; }
+
+        .car-item-card {
+            background: white;
+            border-radius: 20px;
+            min-width: 210px;
+            width: 210px;
+            padding: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--card-border);
+            position: relative;
+            transition: transform 0.3s;
+        }
+
+        .car-item-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .badge-index {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: #1e293b;
+            color: white;
+            font-size: 11px;
+            font-weight: 800;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .car-card-img {
+            width: 100%;
+            height: 110px;
+            object-fit: contain;
+            margin: 10px 0;
+        }
+
+        .car-title-text {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .car-specs-box {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 6px 0;
+            line-height: 1.5;
+        }
+
+        .car-pricing {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-dark);
+            border-top: 1px solid #f1f5f9;
+            padding-top: 8px;
+            margin-top: 8px;
+        }
+
+        .rent-action-btn {
+            width: 100%;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 12px;
+            margin-top: 12px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .rent-action-btn:hover { background: var(--primary-dark); }
+
+
+        /* --- 2. ZAKŁADKA: REZERWACJE (Kalendarz) --- */
+        .calendar-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.03);
+            border: 1px solid var(--card-border);
+            margin-bottom: 20px;
+        }
+
+        .calendar-month-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 800;
+            font-size: 17px;
+            margin-bottom: 20px;
+        }
+
+        .calendar-month-header i {
+            color: var(--primary-blue);
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .calendar-days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .calendar-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .calendar-cell.booked {
+            background-color: #e3f2fd;
+            color: var(--primary-blue);
+        }
+
+        .calendar-cell.booked-start {
+            background-color: var(--primary-blue);
+            color: white;
+            border-top-left-radius: 10px;
+            border-bottom-left-radius: 10px;
+        }
+
+        .calendar-cell.booked-end {
+            background-color: var(--primary-dark);
+            color: white;
+            border-top-right-radius: 10px;
+            border-bottom-right-radius: 10px;
+        }
+
+        .calendar-cell.inactive {
+            color: #cbd5e1;
+            cursor: default;
+        }
+
+        .calendar-cell:hover:not(.inactive) {
+            background-color: #f1f5f9;
+        }
+
+        .active-reservation-badge {
+            background: white;
+            border-radius: 18px;
+            padding: 16px;
+            border: 1px dashed var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .active-reservation-badge i {
+            font-size: 24px;
+            color: var(--primary-blue);
+        }
+
+        .res-details-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .res-details-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+
+        /* --- 3. ZAKŁADKA: FLOTA --- */
+        .fleet-filter-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            margin-bottom: 20px;
+        }
+        .fleet-filter-bar::-webkit-scrollbar { display: none; }
+
+        .filter-tag {
+            background: white;
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-tag.active {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        .fleet-vertical-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .fleet-card {
+            background: white;
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+            border: 1px solid var(--card-border);
+        }
+
+        .fleet-car-img {
+            width: 100px;
+            height: 70px;
+            object-fit: contain;
+        }
+
+        .fleet-info {
+            flex: 1;
+        }
+
+        .fleet-name {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .fleet-type-label {
+            display: inline-block;
+            background: #f1f5f9;
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+
+        /* --- 4. ZAKŁADKA: KONTO (Logowanie i Profil) --- */
+        .auth-container {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.04);
+            border: 1px solid var(--card-border);
+            margin-top: 20px;
+        }
+
+        .auth-welcome {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .auth-welcome i {
+            font-size: 48px;
+            color: var(--primary-blue);
+            margin-bottom: 12px;
+        }
+
+        .auth-welcome h2 {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .auth-welcome p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .auth-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .auth-input-group label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-dark);
+            padding-left: 4px;
+        }
+
+        .auth-input-wrapper {
+            background: #f1f5f9;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            padding: 14px;
+        }
+
+        .auth-input-wrapper i {
+            color: var(--text-muted);
+            margin-right: 10px;
+            font-size: 16px;
+        }
+
+        .auth-input-wrapper input {
+            background: transparent;
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .login-btn {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(30, 136, 229, 0.3);
+            transition: background 0.2s;
+        }
+
+        .login-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Widok Zalogowanego Profilu */
+        .profile-container {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .profile-user-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border: 1px solid var(--card-border);
+        }
+
+        .profile-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #e3f2fd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: var(--primary-blue);
+            font-weight: 800;
+        }
+
+        .profile-user-info h3 {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .profile-user-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .loyalty-card {
+            background: linear-gradient(135deg, #111827, #1f2937);
+            border-radius: 24px;
+            padding: 20px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loyalty-card::after {
+            content: 'CARENT GOLD';
+            position: absolute;
+            bottom: -15px;
+            right: -10px;
+            font-size: 40px;
+            font-weight: 900;
+            color: rgba(255,255,255,0.03);
+        }
+
+        .loyalty-header {
+            font-size: 11px;
+            font-weight: 800;
+            color: #fbbf24;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .loyalty-score {
+            font-size: 32px;
+            font-weight: 800;
+            margin: 8px 0;
+        }
+
+        .loyalty-desc {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .logout-btn {
+            background: #fee2e2;
+            color: #ef4444;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+
+        /* --- DOLNE MENU NAWIGACYJNE --- */
+        .bottom-navigation {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 24px 0;
+            border-top: 1px solid #f1f5f9;
+            box-shadow: 0 -10px 20px -5px rgba(0,0,0,0.05);
+            z-index: 90;
+        }
+
+        .nav-tab-item {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: color 0.2s;
+            width: 25%;
+        }
+
+        .nav-tab-item i {
+            font-size: 20px;
+        }
+
+        .nav-tab-item.active {
+            color: var(--primary-blue);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-frame">
+        <div class="notch"></div>
+        
+        <div class="page-container">
+
+            <!-- 1. STRONA: SZUKAJ -->
+            <div class="page active" id="page-szukaj">
+                <div class="header-blue">
+                    <div class="carent-logo">
+                        <span>Carent</span>
+                        <div class="mode-toggle" onclick="toggleDarkMode()">
+                            <i class="fa-solid fa-toggle-on"></i>
+                        </div>
+                    </div>
+                    <h1 class="header-title-main" style="margin-bottom: 15px;">Wynajmij auto</h1>
+                    
+                    <div class="type-selector">
+                        <button class="type-btn active" id="btn-type-oso" onclick="switchMainType('osobowe')">Osobowe</button>
+                        <button class="type-btn" id="btn-type-dos" onclick="switchMainType('dostawcze')">Dostawcze</button>
+                    </div>
+
+                    <div class="search-form">
+                        <div class="form-input-group">
+                            <i class="fa-solid fa-arrows-up-down"></i>
+                            <input type="text" placeholder="Lokalizacja (np. Warszawa Centralna)">
+                        </div>
+                        <div class="form-input-group">
+                            <i class="fa-regular fa-calendar-days"></i>
+                            <input type="text" placeholder="Data i Godzina (np. 15 Lis - 18 Lis)">
+                        </div>
+                        <div class="form-input-group">
+                            <i class="fa-solid fa-car"></i>
+                            <select id="vehicle-type-select" onchange="handleDropdownFilterChange()">
+                                <option value="all">Wybierz typ pojazdu</option>
+                                <option value="Miejskie">Miejskie</option>
+                                <option value="SUV">SUV</option>
+                                <option value="Kombi">Kombi</option>
+                                <option value="Dostawcze">Furgon / Dostawcze</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-body">
+                    <div class="section-headline">
+                        <span id="car-list-title">Polecane dla Ciebie</span>
+                        <span onclick="resetTypeFilter()">Wyczyść filtr</span>
+                    </div>
+                    
+                    <div class="car-scroll-wrapper" id="recommended-cars-list">
+                        <!-- Auta generowane dynamicznie przez JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. STRONA: REZERWACJE -->
+            <div class="page" id="page-rezerwacje">
+                <div class="header-blue">
+                    <h1 class="header-title-main">Rezerwacje</h1>
+                    <p style="font-size: 13px; opacity: 0.9;">Zarządzaj terminami swoich aktywnych oraz planowanych wynajmów.</p>
+                </div>
+
+                <div class="section-body">
+                    <h2 class="section-headline">Wybierz okres rezerwacji</h2>
+                    
+                    <div class="calendar-card">
+                        <div class="calendar-month-header">
+                            <i class="fa-solid fa-chevron-left"></i>
+                            <span>Lipiec 2026</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                        <div class="calendar-days-grid">
+                            <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>So</span><span>Nd</span>
+                        </div>
+                        <div class="calendar-grid" id="calendar-days-container">
+                            <!-- Dni kalendarza generowane przez JS -->
+                        </div>
+                    </div>
+
+                    <div class="active-reservation-badge">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <div>
+                            <div class="res-details-title">Aktywny wynajem: Toyota Yaris</div>
+                            <div class="res-details-desc">Zarezerwowano na dni: 12 - 16 Lipca 2026</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. STRONA: FLOTA -->
+            <div class="page" id="page-flota">
+                <div class="header-blue">
+                    <h1 class="header-title-main">Nasza Flota</h1>
+                    <p style="font-size: 13px; opacity: 0.9;">Przeglądaj pełen asortyment i znajdź pojazd dopasowany do Twoich potrzeb.</p>
+                </div>
+
+                <div class="section-body">
+                    <div class="fleet-filter-bar">
+                        <div class="filter-tag active" onclick="filterFleet('all', this)">Wszystkie</div>
+                        <div class="filter-tag" onclick="filterFleet('Miejskie', this)">Miejskie</div>
+                        <div class="filter-tag" onclick="filterFleet('SUV', this)">SUV</div>
+                        <div class="filter-tag" onclick="filterFleet('Dostawcze', this)">Dostawcze</div>
+                    </div>
+
+                    <div class="fleet-vertical-list" id="fleet-list-container">
+                        <!-- Pełna lista aut renderowana dynamicznie przez JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. STRONA: KONTO -->
+            <div class="page" id="page-konto">
+                <div class="header-blue">
+                    <h1 class="header-title-main">Twój Profil</h1>
+                    <p style="font-size: 13px; opacity: 0.9;">Zaloguj się, aby zbierać punkty i zarządzać kontem kierowcy.</p>
+                </div>
+
+                <div class="section-body">
+                    <!-- Formularz Logowania (Domyślny) -->
+                    <div class="auth-container" id="auth-box">
+                        <div class="auth-welcome">
+                            <i class="fa-solid fa-circle-user"></i>
+                            <h2>Witaj w Carent</h2>
+                            <p>Wpisz dowolny e-mail i hasło, aby sprawdzić profil prototypu.</p>
+                        </div>
+                        
+                        <form class="login-form" onsubmit="handleLogin(event)">
+                            <div class="auth-input-group">
+                                <label>Adres e-mail</label>
+                                <div class="auth-input-wrapper">
+                                    <i class="fa-regular fa-envelope"></i>
+                                    <input type="email" placeholder="np. kierowca@carent.pl" required value="demo@carent.pl">
+                                </div>
+                            </div>
+                            <div class="auth-input-group">
+                                <label>Hasło</label>
+                                <div class="auth-input-wrapper">
+                                    <i class="fa-solid fa-lock"></i>
+                                    <input type="password" placeholder="••••••••" required value="haslo123">
+                                </div>
+                            </div>
+                            <button type="submit" class="login-btn">Zaloguj się</button>
+                        </form>
+                    </div>
+
+                    <!-- Widok po zalogowaniu -->
+                    <div class="profile-container" id="profile-box">
+                        <div class="profile-user-card">
+                            <div class="profile-avatar">JK</div>
+                            <div class="profile-user-info">
+                                <h3 id="logged-username">Jan Kowalski</h3>
+                                <p id="logged-email">kierowca@carent.pl</p>
+                            </div>
+                        </div>
+
+                        <div class="loyalty-card">
+                            <div class="loyalty-header">Status klienta</div>
+                            <div class="loyalty-score">2,450 pkt</div>
+                            <div class="loyalty-desc">Brakuje Ci 50 punktów do darmowego dnia wynajmu klasy SUV!</div>
+                        </div>
+
+                        <div class="fleet-vertical-list">
+                            <div class="section-headline" style="margin-bottom: 0;">Ostatnie przejazdy</div>
+                            <div class="fleet-card" style="padding: 12px 16px;">
+                                <div class="fleet-info">
+                                    <div class="fleet-name" style="font-size: 14px;">Skoda Octavia (KR 9G22)</div>
+                                    <div class="fleet-type-label" style="background-color: #e2e8f0; font-size: 9px;">Kombi</div>
+                                </div>
+                                <div style="font-size: 13px; font-weight: 700; text-align: right; color: var(--text-muted);">
+                                    14 Maj 2026<br><span style="color: var(--accent-green);">Zakończono</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="logout-btn" onclick="handleLogout()">Wyloguj się</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Dolny pasek nawigacji -->
+        <div class="bottom-navigation">
+            <button class="nav-tab-item active" onclick="switchPage('szukaj', this)">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>Szukaj</span>
+            </button>
+            <button class="nav-tab-item" onclick="switchPage('rezerwacje', this)">
+                <i class="fa-regular fa-calendar"></i>
+                <span>Rezerwacje</span>
+            </button>
+            <button class="nav-tab-item" onclick="switchPage('flota', this)">
+                <i class="fa-solid fa-car-rear"></i>
+                <span>Flota</span>
+            </button>
+            <button class="nav-tab-item" onclick="switchPage('konto', this)">
+                <i class="fa-regular fa-user"></i>
+                <span>Konto</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Info Box dla celów komunikacji bez używania `alert()` -->
+    <div id="toast-message" style="display: none; position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 12px 24px; border-radius: 12px; font-size: 13px; font-weight: bold; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3); z-index: 200; text-align: center; width: 80%;"></div>
+
+    <script>
+        // --- DATA SYSTEMU PROTOTYPU ---
+        const ALL_CARS_DATABASE = [
+            { id: 1, name: "Toyota Yaris", type: "Miejskie", category: "osobowe", year: 2021, trans: "automatyczna skrzynia", rate: "4.0", price: "149", img: "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=400&q=80" },
+            { id: 2, name: "Skoda Octavia", type: "Kombi", category: "osobowe", year: 2022, trans: "manualna skrzynia", rate: "4.9", price: "189", img: "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=400&q=80" },
+            { id: 3, name: "Renault Clio", type: "Miejskie", category: "osobowe", year: 2022, trans: "manualna skrzynia", rate: "4.3", price: "139", img: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=400&q=80" },
+            { id: 4, name: "Kia Sportage", type: "SUV", category: "osobowe", year: 2023, trans: "automatyczna skrzynia", rate: "4.8", price: "220", img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=400&q=80" },
+            { id: 5, name: "Fiat Ducato Furgon", type: "Dostawcze", category: "dostawcze", year: 2023, trans: "Pojemność: 4.3t", rate: "4.7", price: "149", img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=400&q=80" },
+            { id: 6, name: "Mercedes Sprinter", type: "Dostawcze", category: "dostawcze", year: 2022, trans: "Pojemność: 3.6t", rate: "4.9", price: "210", img: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=400&q=80" }
+        ];
+
+        let currentCategory = 'osobowe';
+
+        // Funkcja wyświetlania komunikatów (zamiast szkodliwego alert)
+        function showToast(text) {
+            const toast = document.getElementById('toast-message');
+            toast.innerText = text;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3500);
+        }
+
+        // --- OBSŁUGA ZAKŁADEK (STRON) ---
+        function switchPage(pageId, tabElement) {
+            document.querySelectorAll('.nav-tab-item').forEach(item => item.classList.remove('active'));
+            tabElement.classList.add('active');
+
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.add('active');
+        }
+
+        // --- OBSŁUGA STRONY SZUKAJ (FILTROWANIE AUT I ROZWIJANA LISTA) ---
+        function switchMainType(category) {
+            currentCategory = category;
+            
+            document.getElementById('btn-type-oso').classList.toggle('active', category === 'osobowe');
+            document.getElementById('btn-type-dos').classList.toggle('active', category === 'dostawcze');
+            
+            const titleElement = document.getElementById('car-list-title');
+            titleElement.innerText = category === 'osobowe' ? 'Polecane dla Ciebie' : 'Nasza Flota Dostawcza';
+
+            // Po przełączeniu głównych kategorii, resetujemy dropdown szczegółowych typów
+            document.getElementById('vehicle-type-select').value = 'all';
+
+            renderRecommendedCars();
+        }
+
+        // Dynamiczne filtrowanie wyboru typu pojazdu z dropdownu
+        function handleDropdownFilterChange() {
+            const selectElement = document.getElementById('vehicle-type-select');
+            const selectedValue = selectElement.value;
+
+            if (selectedValue === 'all') {
+                renderRecommendedCars();
+                return;
+            }
+
+            // Znajdź przykładowe auto danego typu, aby sprawdzić, czy powinniśmy automatycznie przełączyć kategorię główną (np. z Osobowych na Dostawcze)
+            const sampleCar = ALL_CARS_DATABASE.find(car => car.type === selectedValue);
+            if (sampleCar && sampleCar.category !== currentCategory) {
+                currentCategory = sampleCar.category;
+                document.getElementById('btn-type-oso').classList.toggle('active', currentCategory === 'osobowe');
+                document.getElementById('btn-type-dos').classList.toggle('active', currentCategory === 'dostawcze');
+                
+                const titleElement = document.getElementById('car-list-title');
+                titleElement.innerText = currentCategory === 'osobowe' ? 'Polecane dla Ciebie' : 'Nasza Flota Dostawcza';
+            }
+
+            renderRecommendedCars(selectedValue);
+        }
+
+        // Resetowanie filtrów szczegółowych
+        function resetTypeFilter() {
+            document.getElementById('vehicle-type-select').value = 'all';
+            renderRecommendedCars();
+            showToast("Filtry wyszukiwania zostały wyczyszczone.");
+        }
+
+        function renderRecommendedCars(filterType = 'all') {
+            const listContainer = document.getElementById('recommended-cars-list');
+            listContainer.innerHTML = '';
+
+            // Pobieramy auta z wybranej podkategorii (osobowe/dostawcze) lub bez względu na nią, jeśli wybrany jest konkretny typ
+            let filtered = ALL_CARS_DATABASE.filter(car => car.category === currentCategory);
+
+            if (filterType !== 'all') {
+                filtered = ALL_CARS_DATABASE.filter(car => car.type === filterType);
+            }
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `
+                    <p style="text-align: center; color: var(--text-muted); font-size: 14px; padding: 20px; width: 100%;">
+                        Brak pojazdów spełniających wybrane kryteria wyszukiwania.
+                    </p>`;
+                return;
+            }
+
+            filtered.forEach(car => {
+                listContainer.innerHTML += `
+                    <div class="car-item-card">
+                        <div class="badge-index">${car.id}</div>
+                        <img src="${car.img}" class="car-card-img" alt="${car.name}">
+                        <div class="car-title-text">${car.name}</div>
+                        <div class="car-specs-box">
+                            Rok: ${car.year}<br>
+                            ${car.trans}<br>
+                            Ocena: ⭐️ ${car.rate}
+                        </div>
+                        <div class="car-pricing">Cena: od ${car.price} PLN / doba</div>
+                        <button class="rent-action-btn" onclick="startReservationFlow('${car.name}')">Wypożycz</button>
+                    </div>
+                `;
+            });
+        }
+
+        function startReservationFlow(carName) {
+            showToast(`🚗 Rozpoczynasz rezerwację pojazdu: ${carName}! Sprawdź kalendarz w sekcji "Rezerwacje".`);
+        }
+
+        // --- OBSŁUGA STRONY REZERWACJE (Kalendarz) ---
+        function renderCalendar() {
+            const daysContainer = document.getElementById('calendar-days-container');
+            daysContainer.innerHTML = '';
+
+            // Przykładowe dni dla lipca 2026 (zaczyna się od środy)
+            for (let i = 1; i < 3; i++) {
+                daysContainer.innerHTML += `<div class="calendar-cell inactive"></div>`;
+            }
+
+            // Renderujemy 31 dni
+            for (let day = 1; day <= 31; day++) {
+                let cellClass = "calendar-cell";
+                
+                // Przykładowa aktywna rezerwacja od 12 do 16 dnia miesiąca
+                if (day === 12) {
+                    cellClass += " booked-start";
+                } else if (day > 12 && day < 16) {
+                    cellClass += " booked";
+                } else if (day === 16) {
+                    cellClass += " booked-end";
+                }
+
+                daysContainer.innerHTML += `
+                    <div class="${cellClass}" onclick="handleDateSelect(${day})">
+                        ${day}
+                    </div>
+                `;
+            }
+        }
+
+        function handleDateSelect(day) {
+            showToast(`Wybrano termin: ${day} Lipca 2026 r. jako dzień rozpoczęcia rezerwacji.`);
+        }
+
+        // --- OBSŁUGA STRONY FLOTA ---
+        function renderFleet(filterType = 'all') {
+            const fleetContainer = document.getElementById('fleet-list-container');
+            fleetContainer.innerHTML = '';
+
+            const filteredCars = ALL_CARS_DATABASE.filter(car => {
+                if (filterType === 'all') return true;
+                return car.type.toLowerCase().includes(filterType.toLowerCase());
+            });
+
+            if (filteredCars.length === 0) {
+                fleetContainer.innerHTML = `<p style="text-align: center; color: var(--text-muted); font-size: 14px; padding: 20px;">Brak pojazdów w tej kategorii floty.</p>`;
+                return;
+            }
+
+            filteredCars.forEach(car => {
+                fleetContainer.innerHTML += `
+                    <div class="fleet-card">
+                        <img src="${car.img}" class="fleet-car-img" alt="${car.name}">
+                        <div class="fleet-info">
+                            <div class="fleet-name">${car.name}</div>
+                            <span class="fleet-type-label">${car.type}</span>
+                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Cena: ${car.price} PLN / dzień</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right" style="color: var(--primary-blue); cursor: pointer; font-size: 18px;" onclick="startReservationFlow('${car.name}')"></i>
+                    </div>
+                `;
+            });
+        }
+
+        function filterFleet(type, element) {
+            document.querySelectorAll('.filter-tag').forEach(tag => tag.classList.remove('active'));
+            element.classList.add('active');
+            renderFleet(type);
+        }
+
+        // --- OBSŁUGA STRONY KONTO (System Logowania) ---
+        function handleLogin(event) {
+            event.preventDefault();
+            const emailInput = event.target.querySelector('input[type="email"]').value;
+            
+            document.getElementById('auth-box').style.display = 'none';
+            document.getElementById('profile-box').style.display = 'flex';
+            
+            document.getElementById('logged-username').innerText = "Jan Kowalski";
+            document.getElementById('logged-email').innerText = emailInput;
+            showToast(`Zalogowano pomyślnie jako: ${emailInput}`);
+        }
+
+        function handleLogout() {
+            document.getElementById('auth-box').style.display = 'block';
+            document.getElementById('profile-box').style.display = 'none';
+            showToast("Wylogowano z profilu kierowcy.");
+        }
+
+        // Przełączanie ciemnego motywu
+        let isDarkMode = false;
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            const container = document.querySelector('.phone-frame');
+            const toggleIcon = document.querySelector('.mode-toggle i');
+            
+            if (isDarkMode) {
+                container.style.backgroundColor = '#121824';
+                document.querySelectorAll('.car-item-card, .calendar-card, .fleet-card, .auth-container, .profile-user-card, .bottom-navigation').forEach(el => {
+                    el.style.backgroundColor = '#1e293b';
+                    el.style.borderColor = '#334155';
+                    el.style.color = '#f8fafc';
+                });
+                document.querySelectorAll('.car-title-text, .section-headline, .fleet-name, .auth-welcome h2, .profile-user-info h3').forEach(el => {
+                    el.style.color = '#ffffff';
+                });
+                toggleIcon.className = 'fa-solid fa-toggle-off';
+                toggleIcon.style.color = '#64748b';
+            } else {
+                container.style.backgroundColor = 'var(--bg-light)';
+                document.querySelectorAll('.car-item-card, .calendar-card, .fleet-card, .auth-container, .profile-user-card, .bottom-navigation').forEach(el => {
+                    el.style.backgroundColor = 'white';
+                    el.style.borderColor = 'var(--card-border)';
+                    el.style.color = 'var(--text-dark)';
+                });
+                document.querySelectorAll('.car-title-text, .section-headline, .fleet-name, .auth-welcome h2, .profile-user-info h3').forEach(el => {
+                    el.style.color = 'var(--text-dark)';
+                });
+                toggleIcon.className = 'fa-solid fa-toggle-on';
+                toggleIcon.style.color = 'white';
+            }
+        }
+
+        // --- INICJALIZACJA WYGLĄDU ---
+        renderRecommendedCars();
+        renderCalendar();
+        renderFleet('all');
+    </script>
+</body>
+</html>
